@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="hakimi-sidecar-ui" content="1" />
+  <title>Hakimify</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --hk-bg: var(--background, #ffffff);
+      --hk-fg: var(--foreground, #111114);
+      --hk-well: color-mix(in srgb, var(--hk-fg) 4.5%, var(--hk-bg));
+      --hk-surface: color-mix(in srgb, var(--hk-fg) 3%, var(--hk-bg));
+      --hk-elevated: #ffffff;
+      --hk-border: var(--border, color-mix(in srgb, var(--hk-fg) 12%, transparent));
+      --hk-border-soft: color-mix(in srgb, var(--hk-fg) 8%, transparent);
+      --hk-muted: var(--muted-foreground, color-mix(in srgb, var(--hk-fg) 56%, transparent));
+      --hk-accent: #2563eb;
+      --hk-accent-fg: #ffffff;
+      --hk-accent-soft: rgba(37, 99, 235, 0.11);
+      --hk-ok: #059669;
+      --hk-ok-soft: rgba(5, 150, 105, 0.12);
+      --hk-warn: #d97706;
+      --hk-warn-soft: rgba(217, 119, 6, 0.12);
+      --hk-code-bg: color-mix(in srgb, var(--hk-fg) 4%, var(--hk-bg));
+      --hk-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+      --hk-toast-bg: #18181b;
+      --hk-toast-fg: #fafafa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --hk-bg: var(--background, #16161a);
+        --hk-fg: var(--foreground, #f2f2f5);
+        --hk-well: color-mix(in srgb, var(--hk-fg) 6%, var(--hk-bg));
+        --hk-surface: color-mix(in srgb, var(--hk-fg) 4%, var(--hk-bg));
+        --hk-elevated: color-mix(in srgb, var(--hk-fg) 13%, var(--hk-bg));
+        --hk-accent: #3b82f6;
+        --hk-accent-soft: rgba(59, 130, 246, 0.18);
+        --hk-ok: #34d399;
+        --hk-ok-soft: rgba(52, 211, 153, 0.15);
+        --hk-warn: #fbbf24;
+        --hk-warn-soft: rgba(251, 191, 36, 0.15);
+        --hk-shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.45);
+        --hk-toast-bg: #27272a;
+        --hk-toast-fg: #fafafa;
+      }
+    }
+    :root[data-theme="dark"] {
+      --hk-well: color-mix(in srgb, var(--hk-fg) 6%, var(--hk-bg));
+      --hk-surface: color-mix(in srgb, var(--hk-fg) 4%, var(--hk-bg));
+      --hk-elevated: color-mix(in srgb, var(--hk-fg) 13%, var(--hk-bg));
+      --hk-accent: #3b82f6;
+      --hk-accent-soft: rgba(59, 130, 246, 0.18);
+      --hk-ok: #34d399;
+      --hk-ok-soft: rgba(52, 211, 153, 0.15);
+      --hk-warn: #fbbf24;
+      --hk-warn-soft: rgba(251, 191, 36, 0.15);
+      --hk-shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --hk-toast-bg: #27272a;
+      --hk-toast-fg: #fafafa;
+    }
+    :root[data-theme="light"] {
+      --hk-well: color-mix(in srgb, var(--hk-fg) 4.5%, var(--hk-bg));
+      --hk-surface: color-mix(in srgb, var(--hk-fg) 3%, var(--hk-bg));
+      --hk-elevated: #ffffff;
+      --hk-accent: #2563eb;
+      --hk-accent-soft: rgba(37, 99, 235, 0.11);
+      --hk-ok: #059669;
+      --hk-ok-soft: rgba(5, 150, 105, 0.12);
+      --hk-warn: #d97706;
+      --hk-warn-soft: rgba(217, 119, 6, 0.12);
+      --hk-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+      --hk-toast-bg: #18181b;
+      --hk-toast-fg: #fafafa;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--hk-accent);
+      outline-offset: 1px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      padding: 12px 14px 20px;
+      background: var(--hk-bg);
+      color: var(--hk-fg);
+    }
+
+    /* Top Header & Token Meter */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--hk-muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .meter {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .meter-text {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--hk-accent);
+    }
+    .meter-bar {
+      width: 68px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--hk-well);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--hk-accent);
+      transition: width .22s ease;
+    }
+    .meter-fill.ok { background: var(--hk-ok); }
+    .meter-fill.warn { background: var(--hk-warn); }
+
+    /* Primary Tab Bar */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--hk-well);
+      border: 1px solid var(--hk-border-soft);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--hk-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .tab-btn:hover { color: var(--hk-fg); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--hk-elevated);
+      color: var(--hk-fg);
+      font-weight: 600;
+      box-shadow: var(--hk-shadow-thumb);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Focal Point: Live Voice Preview Stage */
+    .stage {
+      border-radius: 10px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface);
+      padding: 10px 11px;
+      margin-bottom: 14px;
+    }
+    .stage-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stage-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--hk-fg);
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--hk-ok);
+      flex-shrink: 0;
+    }
+    .live-dot.off { background: var(--hk-muted); }
+    .scene-switch {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--hk-well);
+    }
+    .scene-btn {
+      border: none;
+      background: transparent;
+      color: var(--hk-muted);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .scene-btn.active {
+      background: var(--hk-elevated);
+      color: var(--hk-fg);
+      font-weight: 600;
+      box-shadow: var(--hk-shadow-thumb);
+    }
+    .chat-user {
+      font-size: 11px;
+      color: var(--hk-muted);
+      padding-left: 8px;
+      border-left: 2px solid var(--hk-border);
+      margin-bottom: 7px;
+    }
+    .chat-reply {
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--hk-bg);
+      border: 1px solid var(--hk-border-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .chat-reply-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--hk-accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .chat-code {
+      margin: 0 0 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--hk-code-bg);
+      border: 1px solid var(--hk-border-soft);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* Section Structure (Hairline, No Card Clutter) */
+    .sec { padding: 11px 0; border-top: 1px solid var(--hk-border-soft); }
+    .sec:first-child { border-top: none; padding-top: 0; }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .sec-title { font-size: 12px; font-weight: 600; }
+    .sec-hint { font-size: 11px; color: var(--hk-muted); }
+
+    /* Tactile Recessed Segmented Tracks */
+    .track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--hk-well);
+      border: 1px solid var(--hk-border-soft);
+    }
+    .track.track-3 { grid-template-columns: repeat(3, 1fr); }
+    .track button {
+      border: none;
+      background: transparent;
+      color: var(--hk-muted);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .14s ease, color .14s ease, box-shadow .14s ease;
+    }
+    .track button:hover { color: var(--hk-fg); }
+    .track button.active {
+      background: var(--hk-elevated);
+      color: var(--hk-fg);
+      font-weight: 600;
+      box-shadow: var(--hk-shadow-thumb);
+    }
+    .desc-line { margin-top: 6px; font-size: 11px; color: var(--hk-muted); }
+
+    /* Clean Hairline Rows */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid var(--hk-border-soft);
+    }
+    .row:first-of-type { border-top: none; padding-top: 2px; }
+    .row-main { font-size: 12px; font-weight: 500; }
+    .row-sub { font-size: 11px; color: var(--hk-muted); margin-top: 1px; }
+    .cdp-row-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .tog {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-well);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .15s, border-color .15s;
+    }
+    .tog.on { background: var(--hk-accent); border-color: var(--hk-accent); }
+    .tog::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      transition: transform .15s;
+    }
+    .tog.on::after { transform: translateX(16px); }
+
+    .btn-row { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .mini-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--hk-border);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--hk-well); }
+    .mini-btn.active {
+      background: var(--hk-accent-soft);
+      border-color: var(--hk-accent);
+      color: var(--hk-accent);
+      font-weight: 600;
+    }
+    .primary-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--hk-accent-fg);
+      background: var(--hk-accent);
+    }
+    .primary-btn:hover { opacity: 0.92; }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag.ok { background: var(--hk-ok-soft); color: var(--hk-ok); }
+    .tag.warn { background: var(--hk-warn-soft); color: var(--hk-warn); }
+    .tag.dim { background: var(--hk-well); color: var(--hk-muted); }
+
+    .cdp-hint {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--hk-well);
+      border: 1px solid var(--hk-border-soft);
+      font-size: 11px;
+      color: var(--hk-muted);
+      line-height: 1.45;
+    }
+
+    /* Sync Tab */
+    .harness-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-top: 1px solid var(--hk-border-soft);
+      font-size: 12px;
+    }
+    .harness-row:first-of-type { border-top: none; padding-top: 2px; }
+    .dot-label { display: inline-flex; align-items: center; gap: 7px; }
+    .s-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .s-dot.ok { background: var(--hk-ok); }
+    .s-dot.warn { background: var(--hk-warn); }
+    .s-dot.dim { background: var(--hk-muted); opacity: 0.45; }
+
+    pre.code-box {
+      margin: 7px 0 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--hk-code-bg);
+      border: 1px solid var(--hk-border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 185px;
+      overflow: auto;
+    }
+
+    /* Roster Tab (Scannable Vertical List) */
+    .search-box {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-code-bg);
+      color: var(--hk-fg);
+      font-size: 12px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 8px 0 6px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hk-border);
+      background: transparent;
+      color: var(--hk-muted);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--hk-accent-soft);
+      border-color: var(--hk-accent);
+      color: var(--hk-accent);
+      font-weight: 600;
+    }
+    .roster-list { margin-top: 4px; }
+    .roster-item {
+      padding: 8px 0;
+      border-top: 1px solid var(--hk-border-soft);
+    }
+    .roster-item:first-child { border-top: none; }
+    .roster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .roster-name { font-size: 12px; font-weight: 600; }
+    .roster-badges { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nick-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--hk-accent-soft);
+      color: var(--hk-accent);
+    }
+    .roster-aliases { font-size: 11px; color: var(--hk-muted); margin-top: 2px; }
+    .roster-visual { font-size: 11px; color: var(--hk-fg); opacity: 0.86; margin-top: 3px; line-height: 1.42; }
+
+    .footer {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--hk-muted);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hk-border-soft);
+    }
+    .toast {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--hk-toast-bg);
+      color: var(--hk-toast-fg);
+      border: 1px solid var(--hk-border);
+      font-size: 12px;
+      display: none;
+      z-index: 99;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 128 128" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="28" fill="#18181b" stroke="#3f3f46" stroke-width="4"/>
+          <path d="M27 52 L34 22 L54 38 Z" fill="#3b82f6"/>
+          <path d="M101 52 L94 22 L74 38 Z" fill="#3b82f6"/>
+          <circle cx="64" cy="70" r="32" fill="#09090b" stroke="#3f3f46" stroke-width="3"/>
+          <path d="M64 40 C66 57 71 62 88 64 C71 66 66 71 64 88 C62 71 57 66 40 64 C57 62 62 57 64 40 Z" fill="#60a5fa"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Hakimify</h1>
+          <p class="brand-sub">原版亮/暗原生适配 · 多端哈基米控制台</p>
+        </div>
+      </div>
+      <div class="meter" title="常驻系统规则预算上限 1,100 字节">
+        <span class="meter-text" id="tokBadge">加载中...</span>
+        <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn" role="tab" id="tabTune" aria-selected="true" data-tab="tune">调教</button>
+      <button class="tab-btn" role="tab" id="tabSync" aria-selected="false" data-tab="sync">同步与导出</button>
+      <button class="tab-btn" role="tab" id="tabRoster" aria-selected="false" data-tab="roster">图鉴 (36)</button>
+    </nav>
+
+    <!-- Tab 1: Tune -->
+    <section class="tab-panel active" id="panel-tune">
+      <div class="stage" id="livePreview">
+        <div class="stage-hdr">
+          <span class="stage-title">
+            <span class="live-dot" id="liveDot"></span>
+            <span>实时效果试听</span>
+          </span>
+          <div class="scene-switch">
+            <button class="scene-btn active" id="sceneChat">闲聊场景</button>
+            <button class="scene-btn" id="sceneCode">代码场景</button>
+          </div>
+        </div>
+        <div class="chat-user" id="previewUser"></div>
+        <div class="chat-reply">
+          <div class="chat-reply-meta">
+            <span id="previewSpeaker">哈基米 · 均衡 · 看场合</span>
+            <span id="previewSceneHint">日常氛围合适轻带喵~</span>
+          </div>
+          <div id="previewOutput"></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">人格强度</span>
+          <span class="sec-hint" id="ruleStatsInline">点击即同步全部端</span>
+        </div>
+        <div class="track" id="intensitySeg"></div>
+        <div class="desc-line" id="modeDesc"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">猫味与动作表达（「本喵 / 喵~」/ *动作*）</span>
+          <span class="sec-hint">默认：看场合</span>
+        </div>
+        <div class="track track-3" id="catSeg"></div>
+        <div class="desc-line" id="catDesc"></div>
+      </div>
+
+      <div class="sec">
+        <div class="row">
+          <div>
+            <div class="row-main">36 款 AI 娘与工具按需识别</div>
+            <div class="row-sub">含混元企鹅红围巾 / 文心轮椅面罩纠正，遇冷门角色按需读 Skill（平时 0 闲置开销）</div>
+          </div>
+          <button class="tog" id="togLore" aria-label="切换AI娘设定"></button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-main">仅 Gemini 模型生效（安全护栏）</div>
+            <div class="row-sub">切到 Claude / Codex 等其他模型时自动静默让位</div>
+          </div>
+          <button class="tog" id="togGuard" aria-label="切换模型护栏"></button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="cdp-row-head">
+              <span class="row-main">桌面端快捷胶囊</span>
+              <span class="tag dim" id="cdpBadge">探测中</span>
+            </div>
+            <div class="row-sub">不改应用源码；自适应原生亮/暗主题</div>
+            <div class="btn-row">
+              <button class="mini-btn" id="posTitlebar">停靠顶栏</button>
+              <button class="mini-btn" id="posFloating">右下悬浮</button>
+              <button class="mini-btn" id="btnRecheckCdp">重新探测</button>
+            </div>
+            <div class="cdp-hint" id="cdpStatusHint" style="display:none;"></div>
+          </div>
+          <button class="tog" id="togPill" aria-label="切换桌面胶囊"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Sync & Export -->
+    <section class="tab-panel" id="panel-sync">
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">多端 Harness 自动同步</span>
+          <button class="mini-btn" id="btnSyncAll">立即重同步</button>
+        </div>
+        <div id="harnessList"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Google Gemini 网页版 / App 导出</span>
+          <button class="primary-btn" id="btnCopyGem">复制 Saved Info</button>
+        </div>
+        <div class="row-sub">粘贴到官网「Saved info（已保存的信息）」或 Custom Gem，保持精简不膨胀</div>
+        <pre class="code-box" id="gemPromptBox"></pre>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">当前写入常驻规则预览</span>
+          <span class="sec-hint" id="ruleStats">0 字节</span>
+        </div>
+        <pre class="code-box" id="rulePreview"></pre>
+      </div>
+    </section>
+
+    <!-- Tab 3: 36 Roster -->
+    <section class="tab-panel" id="panel-roster">
+      <input id="rosterSearch" class="search-box" type="search" placeholder="搜索模型 / 别名 / 特征（如：混元、文心、轮椅、Cursor、ComfyUI...）" />
+      <div class="chips" id="rosterChips">
+        <button class="chip active" data-cat="all">全部 (36)</button>
+        <button class="chip" data-cat="核心对话大模型">核心对话 (12)</button>
+        <button class="chip" data-cat="国产与垂类模型">国产垂类 (12)</button>
+        <button class="chip" data-cat="编程 / 开源架构 / 多模态 / 算力">开发与多模态 (12)</button>
+      </div>
+      <div class="sec-hint" id="rosterSummary" style="margin-bottom:4px;">显示 36 / 36 位角色（平时 0 闲置 Token）</div>
+      <div class="roster-list" id="rosterBody"></div>
+    </section>
+
+    <div class="footer">
+      灵感致敬 B站 @ZipZipPipe · 收录 36 款主流 AI/工具二创与社区纠正 · 仅非商业开源交流
+    </div>
+  </div>
+  <div class="toast" id="toast">已保存</div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sidecarToken = params.get('token') || '';
+    const MODE_INFO = {
+      off: { label: '关闭', desc: '彻底移除常驻规则（0 Token 消耗），恢复原生默认助手。' },
+      minimal: { label: '极简', desc: '高冷猫搭子（贴吧/B站克制风）：90% 高效工程直出 + 10% 慵懒猫系收尾，称呼与口癖交替不复读。' },
+      balanced: { label: '均衡', desc: '推荐 · 元气猫搭子（B站·抖音轻网感）：70% 干练 + 20% 元气 + 10% 轻度哈气吐槽，口癖与称呼交替轮换、不机械复读。' },
+      sweet: { label: '甜系', desc: '治愈呼噜猫（小红书贴贴风）：70% 靠谱干练 + 30% 温柔顺毛陪伴，偶尔穿插「主人」与「你」交替呼噜踩奶，零刺痛顶嘴。' },
+      tsundere: { label: '傲娇', desc: '哈气傲娇猫（B站嘴硬×贴吧反差风）：60% 干练 + 15% 隐性心软 + 25% 炸毛毒舌，偶尔穿插「笨蛋主人」交替使用，写代码依然纯净。' },
+    };
+    const CAT_INFO = {
+      none: { label: '无（纯血）', desc: '禁止输出「喵~」「本喵」与 *动作*，全程纯正干净口吻，适合严肃开发或正式文档。' },
+      contextual: { label: '看场合', desc: '默认推荐：日常闲聊气氛对味时才点缀「本喵/喵~」与轻微呼噜/哈气，口癖与称呼交替轮换、不机械复读；代码与排错保持干练。' },
+      high: { label: '高浓', desc: '闲聊放开使用「本喵/喵呜」「呼噜/炸毛/踩奶」与短动作，经典梗交替上场不复读；代码、Diff 与正式交付保持纯净。' },
+    };
+
+    const CHAT_SAMPLES = {
+      minimal: {
+        none: '并发竞态已定位并收敛。今晚做到这里就行，少熬夜，明天收尾交给我。',
+        contextual: '并发竞态收敛完毕喵。忙这么久先歇会儿，少熬夜，剩下的收尾交给我。',
+        high: '*趴在键盘边甩了下尾巴* 并发竞态收敛完毕，本喵替你盯住收尾了。少熬夜，去歇会儿喵。',
+      },
+      balanced: {
+        none: '终于搞定啦！今天这套并发排查干得漂亮。CPU 都快跟着冒烟了，快去喝口水歇会儿，剩下的交给我。',
+        contextual: '终于搞定啦喵~ 刚才这波并发看得本喵差点哈气，CPU 都快冒烟了。快去喝口水歇会儿，收尾交给我。',
+        high: '*甩着尾巴凑近屏幕* 搞定啦喵~ 这波竞态差点逼出本喵的哈气！CPU 都快烧冒烟了，快去喝水歇会儿，本喵替你顺顺毛~',
+      },
+      sweet: {
+        none: '太棒了，最难缠的竞态终于拿下了！忙到这么晚真的辛苦啦，先去喝杯温水好好歇一歇，后面有任何问题我都在。',
+        contextual: '太棒啦，最磨人的竞态终于拿下喵~ 熬到现在真的辛苦啦，先去喝杯温水，本喵给你顺顺毛，剩下的我都在。',
+        high: '*凑过来轻轻蹭蹭，喉咙发出呼噜呼噜声* 好耶，彻底修通啦喵呜~ 辛苦啦！快去好好放松一下，贴贴充完电再找本喵踩奶~',
+      },
+      tsundere: {
+        none: '哼，总算修通了吧！下次这种并发锁早点叫我看行不行，害我差点哈气——下不为例，快去歇着。',
+        contextual: '哼，总算搞定了喵。早点喊本喵不就省事了，害我耳朵跟着冒烟——才不是担心你，别逼本喵哈气，下不为例快去喝水！',
+        high: '*炸毛哈了一口气又慢慢收回爪子* 哼，笨蛋主人总算熬出头啦喵！看你这么拼才勉强替你盯收尾的，记得拿小鱼干罐头来换——下不为例喵呜！',
+      },
+    };
+
+    let activeScene = 'chat';
+    let activeCategory = 'all';
+
+    function syncHostTheme() {
+      try {
+        const el = document.querySelector('.app-shell') || document.body;
+        const bg = getComputedStyle(el).backgroundColor;
+        const m = bg && bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m) {
+          const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+          document.documentElement.dataset.theme = lum < 0.5 ? 'dark' : 'light';
+          return;
+        }
+        const cssBg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+        if (cssBg && /^#[0-9a-f]{6}$/i.test(cssBg)) {
+          const r = parseInt(cssBg.slice(1, 3), 16);
+          const g = parseInt(cssBg.slice(3, 5), 16);
+          const b = parseInt(cssBg.slice(5, 7), 16);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          document.documentElement.dataset.theme = lum < 0.5 ? 'dark' : 'light';
+        }
+      } catch {}
+    }
+    const themeObserver = new MutationObserver(() => syncHostTheme());
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+    window.addEventListener('message', (ev) => {
+      if (ev?.data?.type === 'theme-change') setTimeout(syncHostTheme, 20);
+    });
+
+    function apiUrl(path) {
+      return sidecarToken ? `${path}?token=${encodeURIComponent(sidecarToken)}` : path;
+    }
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+      }
+      if (window.sidecar && typeof window.sidecar.fetch === 'function') {
+        const res = await window.sidecar.fetch(path, opts);
+        return res.json();
+      }
+      if (sidecarToken) opts.headers['X-Sidecar-Token'] = sidecarToken;
+      const res = await fetch(apiUrl(path), opts);
+      return res.json();
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 1900);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.tab === name));
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `panel-${name}`);
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    function renderLivePreview(s) {
+      const userEl = document.getElementById('previewUser');
+      const speakerEl = document.getElementById('previewSpeaker');
+      const hintEl = document.getElementById('previewSceneHint');
+      const outEl = document.getElementById('previewOutput');
+      const dotEl = document.getElementById('liveDot');
+      if (!userEl || !outEl) return;
+
+      document.getElementById('sceneChat').classList.toggle('active', activeScene === 'chat');
+      document.getElementById('sceneCode').classList.toggle('active', activeScene === 'code');
+
+      if (s.intensity === 'off') {
+        dotEl.className = 'live-dot off';
+        userEl.textContent = activeScene === 'chat' ? '用户：终于把那个并发 bug 修通了，累死了' : '用户：帮我给 readPort 补上空值校验';
+        speakerEl.textContent = '原生 Gemini（已关闭）';
+        hintEl.textContent = '0 Token 注入';
+        outEl.textContent =
+          activeScene === 'chat'
+            ? '恭喜你解决了并发问题，建议检查是否补充了单元测试并注意休息。'
+            : '已为 readPort 添加 null 与有效端口范围校验。';
+        return;
+      }
+
+      dotEl.className = 'live-dot';
+      const mLabel = MODE_INFO[s.intensity]?.label || s.intensity;
+      const cLabel = CAT_INFO[s.catFlavor]?.label || s.catFlavor;
+      speakerEl.textContent = `哈基米 · ${mLabel} · ${cLabel}`;
+
+      if (activeScene === 'code') {
+        userEl.textContent = '用户：帮我给 readPort 补上空值与边界校验';
+        hintEl.textContent = '代码场景强制纯净无口癖';
+        outEl.innerHTML =
+          '<pre class="code-box">export function readPort(raw?: string | null): number | null {\n  const n = Number(raw?.trim());\n  return Number.isInteger(n) && n > 0 && n <= 65535 ? n : null;\n}</pre>' +
+          '<div>已补上空字符串、非整数与 1–65535 端口边界校验，原调用签名不变。</div>';
+        return;
+      }
+
+      userEl.textContent = '用户：终于把那个并发 bug 修通了，累死了';
+      hintEl.textContent =
+        s.catFlavor === 'none'
+          ? '已关闭喵~与动作'
+          : s.catFlavor === 'high'
+            ? '闲聊放开猫味与动作'
+            : '氛围合适轻带喵~';
+      const reply = CHAT_SAMPLES[s.intensity]?.[s.catFlavor] || CHAT_SAMPLES.balanced.contextual;
+      outEl.textContent = reply;
+    }
+
+    let currentSnap = null;
+    function render(snap) {
+      currentSnap = snap;
+      const s = snap.state;
+      const bytes = snap.metrics?.bytes || 0;
+      const tok = snap.metrics?.approxTokens || 0;
+      document.getElementById('tokBadge').textContent =
+        s.intensity === 'off' ? '0 tok · 0B' : `~${tok} tok · ${bytes}B`;
+      const fillEl = document.getElementById('meterFill');
+      if (fillEl) {
+        fillEl.style.width = s.intensity === 'off' ? '0%' : `${Math.min(100, Math.round((bytes / 1100) * 100))}%`;
+        fillEl.className = 'meter-fill ' + (bytes > 1020 ? 'warn' : bytes > 0 ? 'ok' : '');
+      }
+      document.getElementById('ruleStats').textContent = `${bytes} / 1,100 B · ~${tok} tok`;
+      document.getElementById('ruleStatsInline').textContent = s.intensity === 'off' ? '未占用上下文' : `占用 ~${tok} tokens`;
+      document.getElementById('rulePreview').textContent =
+        snap.rulePreview || '(当前已关闭常驻规则，不占用任何上下文 Token)';
+      document.getElementById('gemPromptBox').textContent = snap.geminiAppPrompt;
+      document.getElementById('modeDesc').textContent = MODE_INFO[s.intensity]?.desc || '';
+      document.getElementById('catDesc').textContent = CAT_INFO[s.catFlavor]?.desc || '';
+
+      renderLivePreview(s);
+
+      const seg = document.getElementById('intensitySeg');
+      seg.innerHTML = '';
+      for (const k of ['off', 'minimal', 'balanced', 'sweet', 'tsundere']) {
+        const b = document.createElement('button');
+        b.textContent = MODE_INFO[k].label;
+        if (s.intensity === k) b.className = 'active';
+        b.onclick = () => update({ intensity: k });
+        seg.appendChild(b);
+      }
+
+      const catSeg = document.getElementById('catSeg');
+      catSeg.innerHTML = '';
+      for (const k of ['none', 'contextual', 'high']) {
+        const b = document.createElement('button');
+        b.textContent = CAT_INFO[k].label;
+        if (s.catFlavor === k) b.className = 'active';
+        b.onclick = () => update({ catFlavor: k });
+        catSeg.appendChild(b);
+      }
+
+      document.getElementById('togLore').classList.toggle('on', !!s.enableLore);
+      document.getElementById('togGuard').classList.toggle('on', !!s.modelGuard);
+      document.getElementById('togPill').classList.toggle('on', !!s.showTitlebarPill);
+      document.getElementById('posTitlebar').classList.toggle('active', s.pillPosition === 'titlebar');
+      document.getElementById('posFloating').classList.toggle('active', s.pillPosition === 'floating');
+
+      const cdp = snap.cdp || {};
+      const badgeEl = document.getElementById('cdpBadge');
+      const hintEl = document.getElementById('cdpStatusHint');
+      if (badgeEl && hintEl) {
+        const reason = cdp.reason || (cdp.cdpConnected && cdp.targetsMounted > 0 ? 'connected' : (s.showTitlebarPill ? 'no-port-file' : 'disabled'));
+        if (!s.showTitlebarPill || reason === 'disabled') {
+          badgeEl.className = 'tag dim';
+          badgeEl.textContent = '已关闭';
+          hintEl.style.display = 'none';
+        } else if (reason === 'connected' || (cdp.cdpConnected && cdp.targetsMounted > 0)) {
+          badgeEl.className = 'tag ok';
+          badgeEl.textContent = `已挂载 :${cdp.port || '?'}`;
+          hintEl.style.display = 'none';
+        } else {
+          badgeEl.className = 'tag warn';
+          badgeEl.textContent = reason === 'no-matching-page' ? '待匹配窗口' : '等待调试端口';
+          hintEl.style.display = 'block';
+          hintEl.textContent =
+            reason === 'no-matching-page'
+              ? `已连接 CDP 端口 :${cdp.port}，暂未匹配到主窗口；点「重新探测」或切回主窗口即可挂载。`
+              : 'Antigravity 2.33+/2.37.0 自动更新重启默认未携带 --remote-debugging-port=0；本面板不受影响，关闭后从桌面快捷方式重开即可恢复顶部胶囊。';
+        }
+      }
+
+      const hList = document.getElementById('harnessList');
+      hList.innerHTML = '';
+      for (const h of snap.harnesses || []) {
+        const div = document.createElement('div');
+        div.className = 'harness-row';
+        const statusClass = h.active ? 'ok' : (h.detected ? 'warn' : 'dim');
+        const statusText = h.active ? '已同步' : (h.detected ? '检测到 · 待同步' : '未安装');
+        div.innerHTML =
+          `<span class="dot-label"><span class="s-dot ${statusClass}"></span><b>${escapeHtml(h.name)}</b> <span class="row-sub">(${escapeHtml(h.id)})</span></span>` +
+          `<span class="tag ${statusClass}">${statusText}</span>`;
+        hList.appendChild(div);
+      }
+
+      const list = snap.roster || [];
+      document.getElementById('tabRoster').textContent = `图鉴 (${list.length})`;
+      renderRoster();
+      syncHostTheme();
+    }
+
+    function renderRoster() {
+      const snap = currentSnap;
+      if (!snap) return;
+      const list = snap.roster || [];
+      const q = (document.getElementById('rosterSearch')?.value || '').trim().toLowerCase();
+      const filtered = list.filter((r) => {
+        if (activeCategory !== 'all' && r.category !== activeCategory) return false;
+        if (!q) return true;
+        return [r.model, r.nickname, ...(r.aliases || []), r.archetype, r.visual, r.category]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
+      });
+
+      const summaryEl = document.getElementById('rosterSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `显示 ${filtered.length} / ${list.length} 位角色（平时 0 闲置 Token）`;
+      }
+
+      const container = document.getElementById('rosterBody');
+      container.innerHTML = '';
+      if (!filtered.length) {
+        container.innerHTML = '<div class="desc-line" style="padding:12px 0;">未匹配到相关 AI 娘或工具，试试清空关键词。</div>';
+        return;
+      }
+      for (const r of filtered) {
+        const item = document.createElement('div');
+        item.className = 'roster-item';
+        const aliases = Array.isArray(r.aliases) ? r.aliases.join(' / ') : r.nickname;
+        const hasCorrection = r.id === 'hunyuan' || r.id === 'ernie';
+        item.innerHTML =
+          `<div class="roster-top">` +
+            `<span class="roster-name">${escapeHtml(r.model)}</span>` +
+            `<span class="roster-badges">` +
+              (hasCorrection ? '<span class="tag warn">含社区纠正</span>' : '') +
+              `<span class="nick-pill">${escapeHtml(r.nickname)}</span>` +
+            `</span>` +
+          `</div>` +
+          `<div class="roster-aliases">${escapeHtml(aliases)}</div>` +
+          `<div class="roster-visual">${escapeHtml(r.visual || r.archetype)}</div>`;
+        container.appendChild(item);
+      }
+    }
+
+    document.getElementById('rosterSearch').addEventListener('input', renderRoster);
+    document.querySelectorAll('#rosterChips .chip').forEach((chip) => {
+      chip.onclick = () => {
+        activeCategory = chip.dataset.cat;
+        document.querySelectorAll('#rosterChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderRoster();
+      };
+    });
+    document.getElementById('sceneChat').onclick = () => { activeScene = 'chat'; if (currentSnap) renderLivePreview(currentSnap.state); };
+    document.getElementById('sceneCode').onclick = () => { activeScene = 'code'; if (currentSnap) renderLivePreview(currentSnap.state); };
+
+    async function load() {
+      const snap = await api('/api/state');
+      render(snap);
+    }
+
+    async function update(patch) {
+      const snap = await api('/api/update', 'POST', patch);
+      render(snap);
+      showToast('配置已同步生效');
+    }
+
+    document.getElementById('togLore').onclick = () => update({ enableLore: !currentSnap.state.enableLore });
+    document.getElementById('togGuard').onclick = () => update({ modelGuard: !currentSnap.state.modelGuard });
+    document.getElementById('togPill').onclick = () => update({ showTitlebarPill: !currentSnap.state.showTitlebarPill });
+    document.getElementById('posTitlebar').onclick = () => update({ pillPosition: 'titlebar' });
+    document.getElementById('posFloating').onclick = () => update({ pillPosition: 'floating' });
+    document.getElementById('btnRecheckCdp').onclick = async () => {
+      const snap = await api('/api/cdp/recheck', 'POST', {});
+      render(snap);
+      showToast(snap?.cdp?.targetsMounted > 0 ? '胶囊已重新挂载' : '已完成调试端口探测');
+    };
+    document.getElementById('btnSyncAll').onclick = async () => {
+      const snap = await api('/api/sync', 'POST', { targets: null });
+      render(snap);
+      showToast('已同步全部已安装 Harness');
+    };
+    document.getElementById('btnCopyGem').onclick = async () => {
+      const txt = currentSnap?.geminiAppPrompt || '';
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('已复制 Gemini App/网页版提示词');
+      } catch {
+        showToast('复制受限，请手动选中下方文本框复制');
+      }
+    };
+
+    window.addEventListener('focus', () => { void load(); });
+    setInterval(() => { void load(); }, 4500);
+    syncHostTheme();
+    void load();
+  </script>
+</body>
+</html>

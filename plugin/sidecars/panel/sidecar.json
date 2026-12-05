@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Hakimify",
+  "description": "Zero-token vanilla Light/Dark control panel for Gemini Hakimi persona intensity, cat flavor, 36-model AI-girl catalog, and multi-harness sync.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Hakimify",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Hakimify"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "hakimify",
+  "displayName": "Hakimify",
+  "version": "1.0.0",
+  "description": "Make ur Gemini Hakimi — vanilla Antigravity Light/Dark UI switcher for persona intensity, 3-level cat flavor, 36-model AI-girl & developer-tool catalog, multi-harness sync, and Gemini App prompt export.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Hakimify 控制面板",
+    "把哈基米人格切到傲娇档并同步到所有 Harness",
+    "导出 Google Gemini 网页版/App 提示词"
+  ]
+}

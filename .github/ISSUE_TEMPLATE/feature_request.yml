@@ -1,0 +1,23 @@
+name: Feature Request / Preset Idea
+description: Suggest a new low-token persona preset, workflow tweak, or installer improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+      description: Explain what you want to add or improve, and how it keeps token usage low.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Area
+      options:
+        - Persona Rule / Preset
+        - On-Demand Skill
+        - Installer / Validation Script
+        - Documentation
+    validations:
+      required: true

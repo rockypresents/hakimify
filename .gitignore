@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
