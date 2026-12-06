@@ -14,7 +14,8 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 REQUIRED_FILES = [
     "README.md",
-    "README.zh-CN.md",
+    "README.zh-TW.md",
+    "README.en.md",
     "LICENSE",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
@@ -150,6 +151,18 @@ def scan_forbidden_content(errors: list[str]) -> None:
             for pattern in FORBIDDEN_PATTERNS:
                 if pattern.search(line):
                     errors.append(f"Forbidden pattern ({pattern.pattern}) matched in {rel}:{idx}")
+
+
+def check_english_readme_purity(errors: list[str]) -> None:
+    en_path = REPO_ROOT / "README.en.md"
+    if not en_path.is_file():
+        return
+    text = en_path.read_text(encoding="utf-8")
+    stripped = text.replace("[简体中文](README.md)", "").replace("[繁體中文](README.zh-TW.md)", "")
+    cjk_re = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef\u300a\u300b]")
+    for idx, line in enumerate(stripped.splitlines(), 1):
+        if cjk_re.search(line):
+            errors.append(f"README.en.md contains unexpected CJK text on line {idx}: {line[:80]}")
 
 
 def run_node_checks(errors: list[str]) -> None:
@@ -325,6 +338,7 @@ def main() -> int:
     check_rule_budgets(errors)
     check_skill_frontmatter(errors)
     scan_forbidden_content(errors)
+    check_english_readme_purity(errors)
     run_node_checks(errors)
 
     if errors:
